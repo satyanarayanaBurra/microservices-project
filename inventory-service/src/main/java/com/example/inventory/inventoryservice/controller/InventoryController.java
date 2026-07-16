@@ -15,6 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InventoryController {
 
+
     private final InventoryService inventoryService;
     @GetMapping()
     @ResponseStatus(HttpStatus.OK)

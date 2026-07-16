@@ -21,9 +21,9 @@ import java.util.UUID;
 public class OrderService {
 
     private final OrderRepository orderRepository;
-    private final WebClient webClient;
+    private final WebClient.Builder webClientBuilder;
 
-    public void placeOrder(OrderRequest orderRequest){
+    public List<String> placeOrder(OrderRequest orderRequest){
 
         Order order = new Order();
         order.setOrderNumber(UUID.randomUUID().toString());
@@ -31,7 +31,7 @@ public class OrderService {
 
         order.setOrderLIneItemsList(orderLIneItems);
         List<String> skuCodes = order.getOrderLIneItemsList().stream().map(OrderLineItems::getSkuCode).toList();
-        InventoryResposne[] inventoryResposnes =  webClient.get().uri("http://localhost:8082/api/inventory",uriBuilder -> uriBuilder.queryParam("skuCode",skuCodes).build())
+        InventoryResposne[] inventoryResposnes =  webClientBuilder.build().get().uri("http://inventoryservice/api/inventory",uriBuilder -> uriBuilder.queryParam("skuCode",skuCodes).build())
                 .retrieve()
                 .bodyToMono(InventoryResposne[].class).block();
 
@@ -40,6 +40,7 @@ public class OrderService {
 
         if (result){
             orderRepository.save(order);
+            return Arrays.stream(inventoryResposnes).map(inventoryResposne -> inventoryResposne.getPort()).toList();
         }
         else {
             throw new IllegalArgumentException("product is not in stock, please try again later");
