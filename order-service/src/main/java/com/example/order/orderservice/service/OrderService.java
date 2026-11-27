@@ -31,7 +31,7 @@ public class OrderService {
 
         order.setOrderLIneItemsList(orderLIneItems);
         List<String> skuCodes = order.getOrderLIneItemsList().stream().map(OrderLineItems::getSkuCode).toList();
-        InventoryResposne[] inventoryResposnes =  webClientBuilder.build().get().uri("http://inventoryservice/api/inventory",uriBuilder -> uriBuilder.queryParam("skuCode",skuCodes).build())
+        InventoryResposne[] inventoryResposnes =  webClientBuilder.build().get().uri("http://inventory-service/api/inventory",uriBuilder -> uriBuilder.queryParam("skuCode",skuCodes).build())
                 .retrieve()
                 .bodyToMono(InventoryResposne[].class).block();
 
